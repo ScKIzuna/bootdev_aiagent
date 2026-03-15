@@ -23,11 +23,14 @@ def main():
     response = client.models.generate_content(
         model="gemini-2.5-flash", contents=messages
     )
-    if response.usage_metadata is None:
-        raise RuntimeError("Failed API request")
-    else:
-        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+    if args.verbose is True:
+        if response.usage_metadata is None:
+            raise RuntimeError("Failed API request")
+        else:
+            print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+            print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+            print(f"User prompt: {args.user_prompt}")
+
     with open("response_log.txt", "a+") as f:
         f.write(f"{args.user_prompt}\n\n" + response.text + "\n" + "\n")
     print(response.text)
