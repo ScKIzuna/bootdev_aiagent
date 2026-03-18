@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from prompts import system_prompt, temperature
+
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
 if api_key is None:
@@ -21,7 +23,11 @@ def main():
     print("Hello from aiagent!")
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-2.5-flash", contents=messages
+        model="gemini-2.5-flash",
+        contents=messages,
+        config=types.GenerateContentConfig(
+            system_instruction=system_prompt, temperature=temperature
+        ),
     )
     if args.verbose is True:
         if response.usage_metadata is None:
