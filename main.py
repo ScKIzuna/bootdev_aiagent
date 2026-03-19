@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from call_function import call_function, available_functions
 from prompts import system_prompt, temperature
 
 load_dotenv()
@@ -26,7 +27,9 @@ def main():
         model="gemini-2.5-flash",
         contents=messages,
         config=types.GenerateContentConfig(
-            system_instruction=system_prompt, temperature=temperature
+            tools=[available_functions],
+            system_instruction=system_prompt,
+            temperature=temperature,
         ),
     )
     if args.verbose is True:
@@ -38,8 +41,24 @@ def main():
             print(f"User prompt: {args.user_prompt}")
 
     with open("response_log.txt", "a+") as f:
-        f.write(f"{args.user_prompt}\n\n" + response.text + "\n" + "\n")
-    print(response.text)
+        f.write(f"\n\n{args.user_prompt}\n\n{response.text}")
+    if response.function_calls:
+        for function_call in response.function_calls:
+            print(f"Calling function: {function_call.name}({function_call.args})")
+            with open("function_calls_log.txt", "a+") as f:
+                f.write(
+                    f"\n\n{args.user_prompt}\nCalling function: {function_call.name}({function_call.args})"
+                )
+            function_call_result = call_function(function_call)
+            if function_call_result.parts is None:
+                return ("Error: Function call returned no result")
+            if function_call_result.parts[0].function_response is None:
+                return ("Error: Function call result is not a function response")
+            if function_call_result.parts[0].function_response.response is None:
+                return ("Error: Function call result is None")
+            if args.verbose:
+                print(f"-> {function_call_result.parts[0].function_response.response}")
+            return function_call_result.parts[0].function_response.response
 
 
 if __name__ == "__main__":

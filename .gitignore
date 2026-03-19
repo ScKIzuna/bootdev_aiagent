@@ -7,6 +7,7 @@ wheels/
 *.egg-info
 .env
 response_log.txt
+function_calls_log.txt
 
 # Virtual environments
 .venv
